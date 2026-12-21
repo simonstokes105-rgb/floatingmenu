@@ -61,12 +61,14 @@ jobs:
                   "android.ndk_path": "/usr/local/lib/android/sdk/ndk/27.3.13750724",
                   "android.build_tools_version": "33.0.2",
                   "android.accept_sdk_license": "True",
+                  "p4a.branch": "develop",
               }
               for k, v in updates.items():
                   cp.set("app", k, v)
               with p.open("w", encoding="utf-8") as f:
                   cp.write(f)
           '
+          rm -rf .buildozer/android/platform/build-*/build/venv
           buildozer -v android debug
 
       - name: Upload APK artifact
