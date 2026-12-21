@@ -32,26 +32,32 @@ jobs:
         env:
           BUILDOZER_WARN_ON_ROOT: "0"
           GRADLE_OPTS: "-Dorg.gradle.daemon=false"
+          ANDROID_NDK_HOME: "/usr/local/lib/android/sdk/ndk/27.3.13750724"
+          ANDROID_NDK_ROOT: "/usr/local/lib/android/sdk/ndk/27.3.13750724"
         run: |
           python3 -c '
           from pathlib import Path
           p = Path("buildozer.spec")
           if p.exists():
               text = p.read_text()
-              for key, val in [
-                  ("android.build_tools_version", "33.0.2"),
-                  ("android.accept_sdk_license", "True"),
-              ]:
-                  lines = text.splitlines()
+              updates = {
+                  "android.api": "33",
+                  "android.minapi": "21",
+                  "android.ndk": "27.3.13750724",
+                  "android.build_tools_version": "33.0.2",
+                  "android.accept_sdk_license": "True",
+              }
+              lines = text.splitlines()
+              for key, val in updates.items():
                   replaced = False
                   for i, line in enumerate(lines):
-                      if line.lstrip().startswith(key) or line.lstrip().startswith("#" + key):
+                      s = line.lstrip()
+                      if s.startswith(key + " ") or s.startswith(key + "=") or s.startswith("#" + key) or s.startswith("# " + key):
                           lines[i] = f"{key} = {val}"
                           replaced = True
                   if not replaced:
                       lines.append(f"{key} = {val}")
-                  text = "\n".join(lines) + "\n"
-              p.write_text(text)
+              p.write_text("\n".join(lines) + "\n")
           '
           buildozer -v android debug
 
