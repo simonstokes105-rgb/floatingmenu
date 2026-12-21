@@ -32,11 +32,13 @@ jobs:
         env:
           BUILDOZER_WARN_ON_ROOT: "0"
           GRADLE_OPTS: "-Dorg.gradle.daemon=false"
+          ANDROID_HOME: "/usr/local/lib/android/sdk"
+          ANDROID_SDK_ROOT: "/usr/local/lib/android/sdk"
           ANDROID_NDK_HOME: "/usr/local/lib/android/sdk/ndk/27.3.13750724"
           ANDROID_NDK_ROOT: "/usr/local/lib/android/sdk/ndk/27.3.13750724"
         run: |
           python3 -c '
-          import configparser, re
+          import configparser
           from pathlib import Path
 
           p = Path("buildozer.spec")
@@ -49,6 +51,8 @@ jobs:
                   "android.api": "33",
                   "android.minapi": "21",
                   "android.ndk": "27.3.13750724",
+                  "android.sdk_path": "/usr/local/lib/android/sdk",
+                  "android.ndk_path": "/usr/local/lib/android/sdk/ndk/27.3.13750724",
                   "android.build_tools_version": "33.0.2",
                   "android.accept_sdk_license": "True",
               }
