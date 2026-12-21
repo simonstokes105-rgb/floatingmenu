@@ -36,10 +36,15 @@ jobs:
           ANDROID_NDK_ROOT: "/usr/local/lib/android/sdk/ndk/27.3.13750724"
         run: |
           python3 -c '
+          import configparser, re
           from pathlib import Path
+
           p = Path("buildozer.spec")
           if p.exists():
-              text = p.read_text()
+              cp = configparser.ConfigParser(interpolation=None, strict=False)
+              cp.read(p, encoding="utf-8")
+              if not cp.has_section("app"):
+                  cp.add_section("app")
               updates = {
                   "android.api": "33",
                   "android.minapi": "21",
@@ -47,17 +52,10 @@ jobs:
                   "android.build_tools_version": "33.0.2",
                   "android.accept_sdk_license": "True",
               }
-              lines = text.splitlines()
-              for key, val in updates.items():
-                  replaced = False
-                  for i, line in enumerate(lines):
-                      s = line.lstrip()
-                      if s.startswith(key + " ") or s.startswith(key + "=") or s.startswith("#" + key) or s.startswith("# " + key):
-                          lines[i] = f"{key} = {val}"
-                          replaced = True
-                  if not replaced:
-                      lines.append(f"{key} = {val}")
-              p.write_text("\n".join(lines) + "\n")
+              for k, v in updates.items():
+                  cp.set("app", k, v)
+              with p.open("w", encoding="utf-8") as f:
+                  cp.write(f)
           '
           buildozer -v android debug
 
