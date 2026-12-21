@@ -42,7 +42,7 @@ jobs:
           BUILDOZER_WARN_ON_ROOT: "0"
           GRADLE_OPTS: "-Dorg.gradle.daemon=false"
         run: |
-          yes | buildozer -v android debug
+            buildozer -v android debug
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
