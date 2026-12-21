@@ -37,6 +37,12 @@ jobs:
           ANDROID_NDK_HOME: "/usr/local/lib/android/sdk/ndk/27.3.13750724"
           ANDROID_NDK_ROOT: "/usr/local/lib/android/sdk/ndk/27.3.13750724"
         run: |
+          SDK_DIR="/usr/local/lib/android/sdk"
+          SDKMANAGER="$(find "$SDK_DIR/cmdline-tools" -name sdkmanager -type f 2>/dev/null | head -n 1)"
+          if [ -n "$SDKMANAGER" ] && [ ! -e "$SDK_DIR/tools/bin/sdkmanager" ]; then
+            mkdir -p "$SDK_DIR/tools/bin"
+            ln -s "$SDKMANAGER" "$SDK_DIR/tools/bin/sdkmanager"
+          fi
           python3 -c '
           import configparser
           from pathlib import Path
