@@ -17,12 +17,7 @@ jobs:
         with:
           python-version: '3.10'
 
-      - name: Install system dependencies
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq git zip unzip openjdk-17-jdk autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev
-
-      - name: Install Buildozer and Cython
+      - name: Install build dependencies
         run: |
           pip install --upgrade pip
           pip install buildozer==1.6.0 cython==0.29.36
@@ -33,16 +28,32 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-
-      
-
-
       - name: Build Android APK
         env:
           BUILDOZER_WARN_ON_ROOT: "0"
           GRADLE_OPTS: "-Dorg.gradle.daemon=false"
         run: |
-            buildozer -v android debug
+          python3 -c '
+          from pathlib import Path
+          p = Path("buildozer.spec")
+          if p.exists():
+              text = p.read_text()
+              for key, val in [
+                  ("android.build_tools_version", "33.0.2"),
+                  ("android.accept_sdk_license", "True"),
+              ]:
+                  lines = text.splitlines()
+                  replaced = False
+                  for i, line in enumerate(lines):
+                      if line.lstrip().startswith(key) or line.lstrip().startswith("#" + key):
+                          lines[i] = f"{key} = {val}"
+                          replaced = True
+                  if not replaced:
+                      lines.append(f"{key} = {val}")
+                  text = "\n".join(lines) + "\n"
+              p.write_text(text)
+          '
+          buildozer -v android debug
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
